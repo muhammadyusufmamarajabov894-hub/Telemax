@@ -94,6 +94,7 @@ input{
 }
 #send:disabled{opacity:.5}
 
+
 /* Biriktirma va qidiruv */
 #attachBtn{background:#263b59;color:white;padding:11px 13px;font-size:18px}
 #webBtn{background:#263b59;color:white;padding:11px 12px;font-size:16px;opacity:.55}
@@ -294,6 +295,7 @@ let chatId = null;        // null = hali saqlanmagan yangi chat
 let history = [];         // Gemini uchun suhbat tarixi
 let chat = model.startChat({ history: [] });
 let pendingFiles = [];   // yuborishga tayyor biriktirmalar
+let sessionBytes = 0;    // shu suhbatda yuborilgan fayllar hajmi
 let chatsMeta = {};
 let unsubMeta = null;
 let firstMetaLoad = true;
@@ -442,6 +444,7 @@ function renderList() {
 
 // ---------- Chat bilan ishlash ----------
 function resetModelChat() {
+  sessionBytes = 0;
   model = buildModel(webSearchOn);
   chat = model.startChat({ history: history.slice() });
 }
@@ -664,6 +667,14 @@ async function sendMessage() {
     history.push({ role: "user", parts: [{ text: savedText }] });
     history.push({ role: "model", parts: [{ text: answer }] });
 
+    // Har so'rovda oldingi fayllar ham qayta yuboriladi (20 MB chegarasi), shuning uchun
+    // fayllar ko'p to'planib qolsa, ularni suhbat xotirasidan chiqarib tashlaymiz
+    sessionBytes += files.reduce((n, f) => n + f.size, 0);
+    if (sessionBytes > 8 * 1024 * 1024) {
+      resetModelChat();
+      flash("Katta fayllar xotiradan chiqarildi. Kerak bo‘lsa, faylni qayta yuboring.");
+    }
+
     try {
       await saveExchange(savedText, answer);
     } catch (e) {
@@ -687,9 +698,9 @@ const attachBar = document.getElementById("attachBar");
 const fileInput = document.getElementById("fileInput");
 const webBtn = document.getElementById("webBtn");
 
-const MAX_FILES = 4;
-const MAX_FILE_BYTES = 8 * 1024 * 1024;
-const MAX_TOTAL_BYTES = 10 * 1024 * 1024;
+const MAX_FILES = 10;
+const MAX_FILE_BYTES = 14 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 14 * 1024 * 1024;
 
 const OK_TYPES = [
   "application/pdf", "text/plain",
@@ -739,11 +750,11 @@ async function addFiles(fileList) {
       } else {
         const mime = normalizeMime(file.type);
         if (!OK_TYPES.includes(mime)) { flash("Bu fayl turi qo‘llab-quvvatlanmaydi: " + (file.name || mime)); continue; }
-        if (file.size > MAX_FILE_BYTES) { flash("Fayl 8 MB dan katta: " + file.name); continue; }
+        if (file.size > MAX_FILE_BYTES) { flash("Fayl 14 MB dan katta (Google chegarasi): " + file.name); continue; }
         item = { name: file.name, mime, data: await readBase64(file), preview: "", size: file.size };
       }
 
-      if (totalBytes() + item.size > MAX_TOTAL_BYTES) { flash("Jami hajm 10 MB dan oshmasligi kerak."); continue; }
+      if (totalBytes() + item.size > MAX_TOTAL_BYTES) { flash("Bir yuborishda jami hajm 14 MB dan oshmasligi kerak."); continue; }
       pendingFiles.push(item);
     } catch (e) {
       console.error(e);
@@ -843,4 +854,4 @@ renderList();
 
 </script>
 </body>
-</html> 
+</html>
