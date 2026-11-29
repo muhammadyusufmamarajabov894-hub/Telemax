@@ -170,7 +170,11 @@ async function sendMessage() {
   const loading = addMessage("Telemax AI javob tayyorlamoqda...", "ai");
 
   try {
-    const result = await chat.sendMessage(question);
+    const result = await Promise.race([
+      chat.sendMessage(question),
+      new Promise((_, reject) => setTimeout(
+        () => reject(new Error("Javob kelmadi (30 soniya). App Check yoki internet muammosi bo'lishi mumkin.")), 30000))
+    ]);
     loading.textContent = result.response.text() ||
       "Javob olinmadi.";
   } catch (error) {
