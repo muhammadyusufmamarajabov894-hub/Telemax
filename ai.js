@@ -26,7 +26,7 @@ overlay.appendChild(frame);
 document.body.appendChild(overlay);
 
 function openAI() {
- if (!frame.getAttribute("src")) frame.src = "ai-test.html";
+ if (!frame.getAttribute("src")) frame.src = "ai-test.html?v=3";
  overlay.classList.add("open");
 }
 overlay.querySelector("button").addEventListener("click", function () {
