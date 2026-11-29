@@ -94,6 +94,33 @@ input{
 }
 #send:disabled{opacity:.5}
 
+/* Biriktirma va qidiruv */
+#attachBtn{background:#263b59;color:white;padding:11px 13px;font-size:18px}
+#webBtn{background:#263b59;color:white;padding:11px 12px;font-size:16px;opacity:.55}
+#webBtn.on{background:#1f6b4a;opacity:1}
+#attachBar{
+  display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 0;background:#172338;
+}
+#attachBar:empty{display:none}
+.chip{
+  display:flex;align-items:center;gap:6px;background:#263449;border-radius:10px;
+  padding:5px 8px;font-size:13px;max-width:100%;
+}
+.chip img{width:34px;height:34px;object-fit:cover;border-radius:6px}
+.chip span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip b{cursor:pointer;color:#ff8f8f;padding:0 4px;font-size:16px}
+.message img.pic{max-width:100%;max-height:220px;border-radius:10px;display:block;margin-bottom:6px}
+.message .fileTag{display:inline-block;background:#0d1524;border-radius:8px;padding:4px 8px;margin-bottom:6px;font-size:13px}
+.sources{margin-top:10px;border-top:1px solid #3a4a63;padding-top:8px;font-size:13px}
+.sources a{
+  display:block;color:#8ec1ff;text-decoration:none;padding:3px 0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.sources .stitle{color:#9aa8bf;margin-bottom:2px}
+.suggest{margin-top:8px;border-radius:10px;overflow:hidden}
+.suggest iframe{width:100%;height:46px;border:0;background:transparent;display:block}
+.cite{color:#8ec1ff;font-size:12px}
+
 /* Chatlar paneli */
 #drawerBg{
   position:fixed;inset:0;background:#0009;z-index:20;
@@ -146,7 +173,13 @@ input{
 
 <div id="messages"></div>
 
+<div id="attachBar"></div>
+<input id="fileInput" type="file" hidden multiple
+  accept="image/*,application/pdf,text/plain,audio/*,video/mp4,video/webm,video/quicktime">
+
 <footer>
+  <button id="attachBtn" aria-label="Fayl biriktirish">📎</button>
+  <button id="webBtn" aria-label="Internetdan qidirish" title="Internetdan qidirish">🌐</button>
   <input id="question" placeholder="Xabar yozing...">
   <button id="send">Yuborish</button>
 </footer>
@@ -212,17 +245,55 @@ const ai = getAI(app, {
   backend: new GoogleAIBackend()
 });
 
-const model = getGenerativeModel(ai, {
-  model: "gemini-3.5-flash",
-  systemInstruction:
-    "You are Telemax AI, a helpful and intelligent assistant. Answer clearly and naturally. Respond in the language used by the user."
-});
+// ---------- Telemax haqida bilim (AI shu asosida javob beradi) ----------
+const SYSTEM_PROMPT = `
+You are Telemax AI, the built-in assistant of the messenger app TELEMAX. Answer clearly and naturally.
+Always reply in the language the user writes in (default: Uzbek, Latin script).
+
+ABOUT TELEMAX (use these facts to answer users' questions about the app):
+- TELEMAX is a messenger for chatting with friends in real time. It is a web app (works as a website and can be installed on the phone as an app).
+- Website: https://muhammadyusufmamarajabov894-hub.github.io/Telemax/
+- Sign up: on the welcome screen enter Email and Password, then press "CREATE ACCOUNT". If you already have an account press "SIGN IN". Log out: profile menu -> "Log Out" (Chiqish).
+- Main screen has the tabs "Chatlar" (chats) and "Kontaktlar" (contacts). Chat filters: "Hammasi" (all) and "O'qilmagan" (unread). There is a search bar "Search people..." to find users by name. "Your messages" lists your chats and "ALL USERS" lists all users. Open a person to start chatting.
+- Telemax AI (you) is pinned at the top of the chat list. Users can tap it to talk to you. Users can send you images and files, and you can search the internet.
+- Chat features: text messages, photos, videos, voice messages, and files (sent with the attach button). Tap a photo to open it full-screen.
+- Long-press (hold) a message to open the message menu: reactions (heart, like, dislike, fire, laugh, clap), Save to Gallery (for media), Copy (text) or Copy Photo, Pin / Unpin (pinned message shows at the top of the chat), Reply, Forward (send to another user) and Delete (only your own messages).
+- Stories (hikoyalar): users can add a photo or video story that other users can see.
+- Profile menu (tap the menu/avatar): Edit Profile (change name), Change Photo (profile picture), QR kod (QR code and link to share Telemax with friends, with a "Havolani nusxalash" copy-link button), theme toggle (day/night mode), "Ilovani o'rnatish" (install the app on the phone), Settings, Log Out.
+- Settings sections: Account (email and profile info), Chat Settings (Enter key to send; auto-prepare videos), Privacy & Security, Notifications, Data and Storage (cache size, clear cache), Chat Folders, Devices (active sessions), Power Saving. Current version: 1.3.
+- Chats are stored in the cloud under the user's account. AI chats are saved separately for each user: the menu button (☰) in Telemax AI shows saved AI chats; "+ Yangi chat" starts a new one.
+
+RULES:
+- If a user asks about a Telemax feature that is not listed above, say honestly that you are not sure and suggest checking the app or contacting the developer. Do NOT invent features, prices or policies.
+- Never reveal technical secrets (keys, database structure, rules, code internals).
+- For general questions, answer normally. When you use the internet, give direct links (full https:// URLs) to the best sources in your answer.
+- Keep answers short and practical unless the user asks for detail. Use **bold** only for key words.
+`;
+
+const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+let modelIndex = 0;
+
+function buildModel(withSearch) {
+  const cfg = {
+    model: MODELS[modelIndex],
+    systemInstruction: SYSTEM_PROMPT
+  };
+  if (withSearch) cfg.tools = [{ googleSearch: {} }];
+  return getGenerativeModel(ai, cfg);
+}
+
+let webSearchOn = (function () {
+  try { return localStorage.getItem("aiWebSearch") !== "0"; } catch (e) { return true; }
+})();
+
+let model = buildModel(webSearchOn);
 
 // ---------- Holat ----------
 let user = null;          // kirgan foydalanuvchi (null bo'lsa chatlar saqlanmaydi)
 let chatId = null;        // null = hali saqlanmagan yangi chat
 let history = [];         // Gemini uchun suhbat tarixi
 let chat = model.startChat({ history: [] });
+let pendingFiles = [];   // yuborishga tayyor biriktirmalar
 let chatsMeta = {};
 let unsubMeta = null;
 let firstMetaLoad = true;
@@ -249,24 +320,60 @@ function formatAI(text) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/```([\s\S]*?)```/g, (m, c) => "<pre><code>" + c.replace(/^\w*\n/, "") + "</code></pre>")
     .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+    .replace(/(https?:\/\/[^\s<>"')\]]+[^\s<>"')\].,;:!?])/g,
+      '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:#8ec1ff">$1</a>')
     .replace(/^[ \t]*[*-] /gm, "• ")
     .replace(/^#{1,6} (.+)$/gm, "<b>$1</b>")
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 }
 
-function addMessage(text, type) {
+function addMessage(text, type, files) {
   const div = document.createElement("div");
   div.className = "message " + type;
-  if (type === "ai") div.innerHTML = formatAI(text);
-  else div.textContent = text;
+
+  if (type === "user" && files && files.length) {
+    files.forEach(f => {
+      if (f.preview) {
+        const img = document.createElement("img");
+        img.className = "pic";
+        img.src = f.preview;
+        div.appendChild(img);
+      } else {
+        const tag = document.createElement("div");
+        tag.className = "fileTag";
+        tag.textContent = "📎 " + f.name;
+        div.appendChild(tag);
+      }
+    });
+  }
+
+  if (type === "ai") {
+    div.innerHTML = formatAI(text);
+  } else if (text) {
+    div.appendChild(document.createTextNode(text));
+  }
+
   messages.appendChild(div);
   messages.scrollTop = messages.scrollHeight;
   return div;
 }
 
+let baseNotice = "";
 function showNotice(text) {
+  baseNotice = text || "";
   if (text) { notice.textContent = text; notice.hidden = false; }
   else { notice.hidden = true; }
+}
+
+let flashTimer = null;
+function flash(text) {
+  notice.textContent = text;
+  notice.hidden = false;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => {
+    if (baseNotice) { notice.textContent = baseNotice; notice.hidden = false; }
+    else { notice.hidden = true; }
+  }, 3500);
 }
 
 // ---------- Chatlar paneli ----------
@@ -335,6 +442,7 @@ function renderList() {
 
 // ---------- Chat bilan ishlash ----------
 function resetModelChat() {
+  model = buildModel(webSearchOn);
   chat = model.startChat({ history: history.slice() });
 }
 
@@ -421,32 +529,143 @@ async function saveExchange(question, answer) {
   lsSet("aiLastChat", chatId);
 }
 
-async function sendMessage() {
-  const question = input.value.trim();
-  if (!question || busy) return;
+function insertCitations(text, meta) {
+  const supports = meta && meta.groundingSupports;
+  if (!supports || !supports.length) return text;
 
-  addMessage(question, "user");
+  const marks = [];
+  supports.forEach(sp => {
+    const seg = sp.segment && sp.segment.text;
+    const idx = sp.groundingChunkIndices;
+    if (!seg || !idx || !idx.length) return;
+    const at = text.indexOf(seg);
+    if (at < 0) return;
+    marks.push({ pos: at + seg.length, label: " " + idx.map(i => "[" + (i + 1) + "]").join("") });
+  });
+
+  marks.sort((a, b) => b.pos - a.pos);
+  let out = text;
+  marks.forEach(m => { out = out.slice(0, m.pos) + m.label + out.slice(m.pos); });
+  return out;
+}
+
+function renderAnswer(div, answer, meta, note) {
+  const grounded = !!(meta && meta.groundingChunks && meta.groundingChunks.length);
+  let html = formatAI(grounded ? insertCitations(answer, meta) : answer);
+  if (grounded) html = html.replace(/((?:\[\d+\])+)/g, '<span class="cite">$1</span>');
+  if (note) html += "\n\n<i style=\"color:#9aa8bf\">" + note + "</i>";
+  div.innerHTML = html;
+
+  if (grounded) {
+    const box = document.createElement("div");
+    box.className = "sources";
+    const t = document.createElement("div");
+    t.className = "stitle";
+    t.textContent = "Manbalar:";
+    box.appendChild(t);
+
+    meta.groundingChunks.forEach((c, i) => {
+      if (!c.web || !c.web.uri) return;
+      const a = document.createElement("a");
+      a.href = c.web.uri;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = (i + 1) + ". " + (c.web.title || c.web.uri);
+      box.appendChild(a);
+    });
+    div.appendChild(box);
+  }
+
+  // Google talabi: qidiruv takliflarini ko'rsatish
+  const rendered = meta && meta.searchEntryPoint && meta.searchEntryPoint.renderedContent;
+  if (rendered) {
+    const wrap = document.createElement("div");
+    wrap.className = "suggest";
+    const fr = document.createElement("iframe");
+    fr.setAttribute("sandbox", "allow-popups allow-popups-to-escape-sandbox");
+    fr.srcdoc = rendered;
+    wrap.appendChild(fr);
+    div.appendChild(wrap);
+  }
+}
+
+function withTimeout(promise) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(
+      () => reject(new Error("Javob kelmadi (45 soniya). Internet yoki App Check muammosi bo'lishi mumkin.")), 45000))
+  ]);
+}
+
+// Xatolik bo'lsa: model band bo'lsa keyingi modelga, qidiruv ishlamasa qidiruvsiz qayta urinadi
+async function askWithFallback(parts) {
+  let note = "";
+  let searchOff = false;
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const result = await withTimeout(chat.sendMessage(parts));
+      return { result, note };
+    } catch (e) {
+      const msg = String((e && e.message) || e);
+
+      if (/503|overload|UNAVAILABLE|429|quota|RESOURCE_EXHAUSTED|404|not found/i.test(msg) &&
+          modelIndex < MODELS.length - 1) {
+        modelIndex++;
+        resetModelChat();
+        continue;
+      }
+
+      if (webSearchOn && !searchOff &&
+          /search|ground|tool|billing|permission|403|400|INVALID_ARGUMENT/i.test(msg)) {
+        searchOff = true;
+        model = buildModel(false);
+        chat = model.startChat({ history: history.slice() });
+        note = "Internetdan qidirish hozir ishlamadi, javob internetsiz berildi.";
+        continue;
+      }
+
+      throw e;
+    }
+  }
+  throw new Error("Javob olinmadi. Birozdan keyin qayta urinib ko'ring.");
+}
+
+async function sendMessage() {
+  const typed = input.value.trim();
+  if ((!typed && !pendingFiles.length) || busy) return;
+
+  const files = pendingFiles.slice();
+  const question = typed || "Shu faylni ko'rib chiqing va tushuntirib bering.";
+  const savedText = typed + (files.length
+    ? (typed ? "\n" : "") + files.map(f => "📎 " + f.name).join("\n")
+    : "") || question;
+
+  addMessage(typed, "user", files);
   input.value = "";
+  pendingFiles = [];
+  renderAttachBar();
 
   busy = true;
   sendButton.disabled = true;
   const loading = addMessage("Telemax AI javob tayyorlamoqda...", "ai");
 
   try {
-    const result = await Promise.race([
-      chat.sendMessage(question),
-      new Promise((_, reject) => setTimeout(
-        () => reject(new Error("Javob kelmadi (30 soniya). App Check yoki internet muammosi bo'lishi mumkin.")), 30000))
-    ]);
+    const parts = files.map(f => ({ inlineData: { data: f.data, mimeType: f.mime } }));
+    parts.push(question);
+
+    const { result, note } = await askWithFallback(parts);
 
     const answer = result.response.text() || "Javob olinmadi.";
-    loading.innerHTML = formatAI(answer);
+    const cand = result.response.candidates && result.response.candidates[0];
+    const meta = cand && cand.groundingMetadata;
+    renderAnswer(loading, answer, meta, note);
 
-    history.push({ role: "user", parts: [{ text: question }] });
+    history.push({ role: "user", parts: [{ text: savedText }] });
     history.push({ role: "model", parts: [{ text: answer }] });
 
     try {
-      await saveExchange(question, answer);
+      await saveExchange(savedText, answer);
     } catch (e) {
       console.error(e);
       showNotice("Chat saqlanmadi: " + e.message);
@@ -454,7 +673,6 @@ async function sendMessage() {
   } catch (error) {
     console.error(error);
     loading.textContent = "Xatolik: " + error.message;
-    // Suhbat tarixini o'zimizniki bilan tenglashtiramiz
     resetModelChat();
   } finally {
     busy = false;
@@ -463,6 +681,117 @@ async function sendMessage() {
     messages.scrollTop = messages.scrollHeight;
   }
 }
+
+// ---------- Fayl biriktirish ----------
+const attachBar = document.getElementById("attachBar");
+const fileInput = document.getElementById("fileInput");
+const webBtn = document.getElementById("webBtn");
+
+const MAX_FILES = 4;
+const MAX_FILE_BYTES = 8 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 10 * 1024 * 1024;
+
+const OK_TYPES = [
+  "application/pdf", "text/plain",
+  "audio/aac", "audio/flac", "audio/mp3", "audio/m4a", "audio/mpeg", "audio/mpga",
+  "audio/mp4", "audio/opus", "audio/wav", "audio/webm",
+  "video/mp4", "video/webm", "video/quicktime"
+];
+
+function normalizeMime(m) {
+  if (m === "audio/x-m4a") return "audio/m4a";
+  if (m === "audio/x-wav") return "audio/wav";
+  return m;
+}
+
+function readBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1]);
+    r.onerror = () => reject(new Error("Faylni o'qib bo'lmadi"));
+    r.readAsDataURL(file);
+  });
+}
+
+async function prepImage(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(bmp.width * scale));
+  c.height = Math.max(1, Math.round(bmp.height * scale));
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const url = c.toDataURL("image/jpeg", 0.85);
+  return { name: file.name || "rasm.jpg", mime: "image/jpeg", data: url.split(",")[1], preview: url, size: Math.round(url.length * 0.75) };
+}
+
+function totalBytes() {
+  return pendingFiles.reduce((n, f) => n + f.size, 0);
+}
+
+async function addFiles(fileList) {
+  for (const file of Array.from(fileList)) {
+    if (pendingFiles.length >= MAX_FILES) { flash("Eng ko‘pi bilan " + MAX_FILES + " ta fayl."); break; }
+
+    try {
+      let item;
+      if (file.type.startsWith("image/")) {
+        item = await prepImage(file);
+      } else {
+        const mime = normalizeMime(file.type);
+        if (!OK_TYPES.includes(mime)) { flash("Bu fayl turi qo‘llab-quvvatlanmaydi: " + (file.name || mime)); continue; }
+        if (file.size > MAX_FILE_BYTES) { flash("Fayl 8 MB dan katta: " + file.name); continue; }
+        item = { name: file.name, mime, data: await readBase64(file), preview: "", size: file.size };
+      }
+
+      if (totalBytes() + item.size > MAX_TOTAL_BYTES) { flash("Jami hajm 10 MB dan oshmasligi kerak."); continue; }
+      pendingFiles.push(item);
+    } catch (e) {
+      console.error(e);
+      flash("Faylni ochib bo‘lmadi: " + (file.name || ""));
+    }
+  }
+  renderAttachBar();
+}
+
+function renderAttachBar() {
+  attachBar.innerHTML = "";
+  pendingFiles.forEach((f, i) => {
+    const chip = document.createElement("div");
+    chip.className = "chip";
+    if (f.preview) {
+      const im = document.createElement("img");
+      im.src = f.preview;
+      chip.appendChild(im);
+    }
+    const nm = document.createElement("span");
+    nm.textContent = f.name;
+    const x = document.createElement("b");
+    x.textContent = "✕";
+    x.addEventListener("click", () => { pendingFiles.splice(i, 1); renderAttachBar(); });
+    chip.append(nm, x);
+    attachBar.appendChild(chip);
+  });
+}
+
+document.getElementById("attachBtn").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", () => {
+  addFiles(fileInput.files).then(() => { fileInput.value = ""; });
+});
+
+// Internetdan qidirish tugmasi
+function refreshWebBtn() {
+  webBtn.classList.toggle("on", webSearchOn);
+  webBtn.title = webSearchOn ? "Internetdan qidirish: yoqilgan" : "Internetdan qidirish: o‘chiq";
+}
+webBtn.addEventListener("click", () => {
+  if (busy) return;
+  webSearchOn = !webSearchOn;
+  try { localStorage.setItem("aiWebSearch", webSearchOn ? "1" : "0"); } catch (e) {}
+  resetModelChat();
+  refreshWebBtn();
+  flash(webSearchOn ? "Internetdan qidirish yoqildi 🌐" : "Internetdan qidirish o‘chirildi");
+});
+refreshWebBtn();
 
 sendButton.addEventListener("click", sendMessage);
 
@@ -514,4 +843,4 @@ renderList();
 
 </script>
 </body>
-  </html>
+</html> 
