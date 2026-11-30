@@ -1,5 +1,5 @@
 // TELEMAX: xabar ko'rilgan/ko'rilmagan belgisi (✓ / ✓✓).
-// Firebase Realtime DB da har bir xabarga readAt timestamp yozamiz.
+// chats/$chatId/reads/$msgId = timestamp (o'qilgan vaqt)
 (function () {
 "use strict";
 
@@ -8,95 +8,89 @@ if (typeof rtdb === "undefined" || typeof getChatId !== "function" || !document.
  return;
 }
 
-var readListeners = {};
-var msgReadAt = {}; // chatId -> {msgKey: readAt}
-var currentReadRef = null;
-var currentReadHandler = null;
+var msgReadAt = {};       // chatId -> {msgKey: readAt}
+var currentChatId = null;
+var readRef = null;
+var readHandler = null;
 
 function $(id) { return document.getElementById(id); }
 
-// Xabar render qilinganda chaqiriladi: vaqt yoniga ✓ qo'shamiz
-function decorateMessage(el, key) {
- if (!el || !key) return;
- var time = el.querySelector(".msgtime");
- if (!time) return;
+function decorateAll() {
+ var box = $("messages");
+ if (!box || !currentUser || !activeChat) return;
+ var chatId = getChatId(currentUser.uid, activeChat);
+ var map = msgReadAt[chatId] || {};
+ var keys = {};
 
- // Avvalgi belgini o'chirish
- var old = time.querySelector(".tm-tick");
- if (old) old.remove();
+ Array.prototype.forEach.call(box.querySelectorAll(".msg"), function (el) {
+  var key = el.dataset.key;
+  if (!key) return;
+  keys[key] = true;
 
- var tick = document.createElement("span");
- tick.className = "tm-tick";
- tick.style.cssText = "display:inline-block;margin-left:6px;font-size:13px;letter-spacing:-2px;";
+  var time = el.querySelector(".msgtime");
+  if (!time) return;
 
- var isMine = el.classList.contains("mine");
- if (!isMine) {
-  // Boshqalarning xabarlariga belgi qo'ymaymiz
-  return;
- }
+  var old = time.querySelector(".tm-tick");
+  if (old) old.remove();
 
- var readAt = 0;
- var chatId = currentUser && activeChat ? getChatId(currentUser.uid, activeChat) : null;
- if (chatId && msgReadAt[chatId] && msgReadAt[chatId][key]) {
-  readAt = msgReadAt[chatId][key];
- }
+  // FAQAT o'zimning xabarlarimga belgi qo'yamiz
+  if (!el.classList.contains("mine")) return;
 
- if (readAt) {
-  tick.textContent = "✓✓";
-  tick.style.color = "#38bdf8";
- } else {
-  tick.textContent = "✓";
-  tick.style.color = "rgba(255,255,255,.65)";
- }
- time.appendChild(tick);
+  var tick = document.createElement("span");
+  tick.className = "tm-tick";
+  tick.style.cssText = "display:inline-block;margin-left:6px;font-size:13px;letter-spacing:-2px;";
+  if (map[key]) {
+   tick.textContent = "✓✓";
+   tick.style.color = "#38bdf8";
+  } else {
+   tick.textContent = "✓";
+   tick.style.color = "rgba(255,255,255,.65)";
+  }
+  time.appendChild(tick);
+ });
 }
 
-// Har safar xabar o'zgarganda readAt ni yangilash
 function startReadListener(chatId) {
  stopReadListener();
- if (!chatId) return;
+ currentChatId = chatId;
+
  var ref = rtdb.ref("chats/" + chatId + "/reads");
- var handler = ref.on("value", function (snap) {
+ readRef = ref;
+ readHandler = ref.on("value", function (snap) {
   msgReadAt[chatId] = snap.val() || {};
-  refreshTicks();
+  decorateAll();
+ }, function (err) {
+  console.error("READ LISTENER:", err);
  });
- currentReadRef = ref;
- currentReadHandler = handler;
 }
 
 function stopReadListener() {
- if (currentReadRef) {
-  try { currentReadRef.off("value", currentReadHandler); } catch (e) {}
+ if (readRef) {
+  try { readRef.off("value", readHandler); } catch (e) {}
  }
- currentReadRef = null;
- currentReadHandler = null;
+ readRef = null;
+ readHandler = null;
+ currentChatId = null;
 }
 
-function refreshTicks() {
- var box = $("messages");
- if (!box) return;
- Array.prototype.forEach.call(box.querySelectorAll(".msg"), function (el) {
-  var key = el.dataset.key;
-  if (key) decorateMessage(el, key);
- });
-}
-
-// Chat ochilganda: boshqa odamning xabarlarini o'qilgan deb belgilaymiz
-function markMyReads(chatId) {
+// Chatdagi boshqa odamning xabarlarini o'qilgan deb belgilash
+function markAllRead(chatId) {
  if (!currentUser) return;
- var msgs = (typeof cacheGet === "function" ? cacheGet("msgs_" + chatId, []) : []) || [];
- if (!msgs.length) return;
+ var list = (typeof cacheGet === "function" ? cacheGet("msgs_" + chatId, []) : []) || [];
+ if (!list.length) return;
 
  var updates = {};
  var now = Date.now();
- msgs.forEach(function (m) {
+ var changed = false;
+ list.forEach(function (m) {
   if (m.senderId && m.senderId !== currentUser.uid && m._key) {
    updates["reads/" + m._key] = now;
+   changed = true;
   }
  });
- if (Object.keys(updates).length) {
+ if (changed) {
   rtdb.ref("chats/" + chatId).update(updates).catch(function (e) {
-   console.error("READ MARK ERROR:", e);
+   console.error("READ MARK:", e);
   });
  }
 }
@@ -106,15 +100,10 @@ var origRender = window.renderMessages;
 if (typeof origRender === "function") {
  window.renderMessages = function (list) {
   var result = origRender.apply(this, arguments);
-  var chatId = currentUser && activeChat ? getChatId(currentUser.uid, activeChat) : null;
-  if (chatId) {
-   var box = $("messages");
-   if (box) {
-    Array.prototype.forEach.call(box.querySelectorAll(".msg"), function (el) {
-     if (el.dataset.key) decorateMessage(el, el.dataset.key);
-    });
-   }
-   markMyReads(chatId);
+  decorateAll();
+  if (currentUser && activeChat) {
+   var chatId = getChatId(currentUser.uid, activeChat);
+   setTimeout(function () { markAllRead(chatId); }, 500);
   }
   return result;
  };
@@ -128,7 +117,7 @@ if (typeof origOpen === "function") {
   if (currentUser && friendId) {
    var chatId = getChatId(currentUser.uid, friendId);
    startReadListener(chatId);
-   setTimeout(function () { markMyReads(chatId); }, 800);
+   setTimeout(function () { markAllRead(chatId); }, 800);
   }
   return result;
  };
@@ -142,10 +131,6 @@ if (typeof origClose === "function") {
   return origClose.apply(this, arguments);
  };
 }
-
-// ============ Xabar yuborilganda o'qilganini tekshirish ============
-// sendMessage ichida push().key olinmaydi, shuning uchun render orqali ishlaymiz
-// (renderda data._key bo'ladi, keyin readAt ga qaraymiz)
 
 console.log("TELEMAX read-status.js loaded");
 })();
