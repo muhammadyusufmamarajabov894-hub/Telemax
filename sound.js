@@ -9,10 +9,7 @@ if (typeof rtdb === "undefined" || typeof getChatId !== "function") {
 
 var ctx = null;
 var enabled = true;
-
-try {
- enabled = localStorage.getItem("tm_sound_sent") !== "0";
-} catch (e) {}
+try { enabled = localStorage.getItem("tm_sound_sent") !== "0"; } catch (e) {}
 
 function ensureCtx() {
  if (ctx) return ctx;
@@ -22,7 +19,7 @@ function ensureCtx() {
  return ctx;
 }
 
-// "Shlip" ovozi: 800Hz -> 1200Hz, 80ms
+// "Shlip" ovozi: 800Hz -> 1200Hz, 80ms (Telegram uslubi)
 function playSent() {
  if (!enabled) return;
  var c = ensureCtx();
@@ -46,7 +43,7 @@ function playSent() {
  osc.stop(c.currentTime + 0.1);
 }
 
-// sendMessage ni o'rash
+// sendMessage ni o'rash — faqat matn bo'lsa ovoz
 var origSend = window.sendMessage;
 if (typeof origSend === "function") {
  window.sendMessage = function () {
@@ -58,10 +55,11 @@ if (typeof origSend === "function") {
  };
 }
 
-// media.js ham sendMessage dan foydalanadi, lekin u window.sendMessage ni
-// o'z ichida chaqiradi — shuning uchun media yuborilganda ham ishlaydi.
+// media.js yuborganda ham ovoz (u window.sendMessage ni chaqirmaydi,
+// lekin push() dan keyin playSent ni qo'lda chaqirishimiz mumkin)
+window.tmPlaySent = playSent;
 
-// Sozlama ochirish uchun
+// Sozlama
 window.tmSetSound = function (on) {
  enabled = !!on;
  try { localStorage.setItem("tm_sound_sent", on ? "1" : "0"); } catch (e) {}
