@@ -109,7 +109,7 @@ body.tg-in .tg-out-only{display:none}
 
 .chat-row,.user{display:flex;align-items:center;gap:14px;padding:10px 16px;background:transparent;border:0;border-radius:0;margin:0}
 .chat-row:active,.user:active{background:var(--active)}
-.chat-row .avatar,.user .avatar{width:58px;height:58px;font-size:22px;color:#fff}
+.chat-row .avatar,.user .avatar{width:58px;height:58px;font-size:22px;color:#fff;position:relative}
 .userinfo{flex:1;min-width:0}
 .chat-row .userinfo b,.user .userinfo b{font-size:17px;font-weight:600;margin-bottom:5px}
 .chat-row .chat-preview{font-size:15px;margin-top:0}
@@ -396,6 +396,7 @@ function buildChatRow(item) {
  var n = unreadCounts[user.id] || 0;
 
  var row = div("chat-row" + (n ? " unread" : ""));
+ row.dataset.uid = user.id;                              // ← O'ZGARISH 1: yashil nuqta uchun
  row.appendChild(buildAvatar(name, data.photoURL));
 
  var info = div("userinfo");
@@ -610,6 +611,7 @@ if (typeof origOpen === "function") {
   var result = origOpen.apply(this, arguments);
   colorize($("friendAvatar"));
   markRead(friendId);
+  if (window.tmUpdateFriendPresence) window.tmUpdateFriendPresence(friendId);  // ← O'ZGARISH 3: online/last seen
   return result;
  };
 }
@@ -619,6 +621,12 @@ if (typeof origRenderUsers === "function") {
  window.renderUsers = function () {
   var result = origRenderUsers.apply(this, arguments);
   Array.prototype.forEach.call(document.querySelectorAll("#users .avatar"), colorize);
+  // O'ZGARISH 2: har bir user ga data-uid (yashil nuqta uchun)
+  var boxes = document.querySelectorAll("#users .user");
+  (allUsers || []).forEach(function (u, i) {
+   if (boxes[i]) boxes[i].dataset.uid = u.id;
+  });
+  if (typeof window.tmRefreshUserDots === "function") window.tmRefreshUserDots();
   return result;
  };
 }
