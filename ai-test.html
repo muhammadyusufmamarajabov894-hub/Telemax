@@ -8,148 +8,70 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#101827;
-  color:white;
-  height:100vh;
-  height:100dvh;
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
+  margin:0;font-family:Arial,sans-serif;background:#101827;color:white;
+  height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
 }
-header{
-  padding:12px 14px;
-  background:#172338;
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
+header{padding:12px 14px;background:#172338;display:flex;align-items:center;gap:10px}
 header h2{margin:0;color:#62a5ff;flex:1;font-size:21px}
 button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-size:15px}
 #menuBtn{background:#263b59;color:white;font-size:20px;padding:8px 13px}
 #newChat{background:#263b59;color:white}
-#notice{
-  background:#4a3b12;
-  color:#ffd98a;
-  padding:9px 14px;
-  font-size:13px;
-  line-height:1.4;
-}
-#messages{
-  flex:1;
-  overflow-y:auto;
-  padding:16px;
-  display:flex;
-  flex-direction:column;
-  gap:14px;
-}
-.message{
-  max-width:85%;
-  padding:13px;
-  border-radius:14px;
-  line-height:1.5;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-.message pre{
-  white-space:pre-wrap;
-  background:#0d1524;
-  padding:9px;
-  border-radius:8px;
-  margin:6px 0;
-  overflow-x:auto;
-}
+#notice{background:#4a3b12;color:#ffd98a;padding:9px 14px;font-size:13px;line-height:1.4}
+
+/* AI rejimlari */
+#modes{display:flex;gap:6px;padding:8px 12px;background:#172338;overflow-x:auto;border-bottom:1px solid #2b3a52}
+.mode{white-space:nowrap;background:#263b59;color:#9aa8bf;padding:7px 12px;border-radius:16px;font-size:13px;font-weight:600}
+.mode.active{background:#287de0;color:#fff}
+
+#messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.message{max-width:85%;padding:13px;border-radius:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}
+.message pre{white-space:pre-wrap;background:#0d1524;padding:9px;border-radius:8px;margin:6px 0;overflow-x:auto}
 .message code{background:#0d1524;padding:1px 5px;border-radius:5px}
 .message pre code{padding:0;background:none}
-.user{
-  align-self:flex-end;
-  background:#2469bd;
-}
-.ai{
-  align-self:flex-start;
-  background:#263449;
-}
-footer{
-  padding:12px;
-  display:flex;
-  gap:8px;
-  background:#172338;
-}
-input{
-  flex:1;
-  min-width:0;
-  padding:13px;
-  border-radius:10px;
-  border:1px solid #45536a;
-  background:#263449;
-  color:white;
-  outline:none;
-  font-size:16px;
-}
-#send{
-  background:#287de0;
-  color:white;
-  font-weight:bold;
-}
+.user{align-self:flex-end;background:#2469bd}
+.ai{align-self:flex-start;background:#263449}
+.ai-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ai-actions button{background:#1a4a7a;color:#8ec1ff;padding:5px 10px;font-size:12px;border-radius:8px}
+.ai-actions button:active{background:#287de0;color:#fff}
+
+footer{padding:12px;display:flex;gap:8px;background:#172338}
+input{flex:1;min-width:0;padding:13px;border-radius:10px;border:1px solid #45536a;background:#263449;color:white;outline:none;font-size:16px}
+#send{background:#287de0;color:white;font-weight:bold}
 #send:disabled{opacity:.5}
 
-
-/* Biriktirma va qidiruv */
 #attachBtn{background:#263b59;color:white;padding:11px 13px;font-size:18px}
 #webBtn{background:#263b59;color:white;padding:11px 12px;font-size:16px;opacity:.55}
 #webBtn.on{background:#1f6b4a;opacity:1}
-#attachBar{
-  display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 0;background:#172338;
-}
+#attachBar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 0;background:#172338}
 #attachBar:empty{display:none}
-.chip{
-  display:flex;align-items:center;gap:6px;background:#263449;border-radius:10px;
-  padding:5px 8px;font-size:13px;max-width:100%;
-}
-.chip img{width:34px;height:34px;object-fit:cover;border-radius:6px}
+.chip{display:flex;align-items:center;gap:6px;background:#263449;border-radius:10px;padding:5px 8px;font-size:13px;max-width:100%}
+.chip img,.chip video{width:34px;height:34px;object-fit:cover;border-radius:6px}
 .chip span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip b{cursor:pointer;color:#ff8f8f;padding:0 4px;font-size:16px}
-.message img.pic{max-width:100%;max-height:220px;border-radius:10px;display:block;margin-bottom:6px}
+.message img.pic,.message video.pic{max-width:100%;max-height:220px;border-radius:10px;display:block;margin-bottom:6px}
 .message .fileTag{display:inline-block;background:#0d1524;border-radius:8px;padding:4px 8px;margin-bottom:6px;font-size:13px}
+
+/* Tarjima paneli */
+.translate-box{margin-top:10px;padding:10px;background:#1a3a5a;border-radius:10px;font-size:14px;border-left:3px solid #62a5ff}
+.translate-box .lang{font-size:11px;color:#8ec1ff;text-transform:uppercase;margin-bottom:5px;font-weight:bold}
+
 .sources{margin-top:10px;border-top:1px solid #3a4a63;padding-top:8px;font-size:13px}
-.sources a{
-  display:block;color:#8ec1ff;text-decoration:none;padding:3px 0;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
+.sources a{display:block;color:#8ec1ff;text-decoration:none;padding:3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sources .stitle{color:#9aa8bf;margin-bottom:2px}
 .suggest{margin-top:8px;border-radius:10px;overflow:hidden}
 .suggest iframe{width:100%;height:46px;border:0;background:transparent;display:block}
 .cite{color:#8ec1ff;font-size:12px}
 
 /* Chatlar paneli */
-#drawerBg{
-  position:fixed;inset:0;background:#0009;z-index:20;
-  opacity:0;pointer-events:none;transition:opacity .2s;
-}
+#drawerBg{position:fixed;inset:0;background:#0009;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
 #drawerBg.open{opacity:1;pointer-events:auto}
-#drawer{
-  position:fixed;top:0;bottom:0;left:0;
-  width:84%;max-width:330px;
-  background:#172338;z-index:21;
-  transform:translateX(-100%);transition:transform .22s;
-  display:flex;flex-direction:column;
-}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:84%;max-width:330px;background:#172338;z-index:21;transform:translateX(-100%);transition:transform .22s;display:flex;flex-direction:column}
 #drawer.open{transform:translateX(0)}
-#drawer .dh{
-  padding:16px;font-weight:bold;font-size:18px;color:#62a5ff;
-  border-bottom:1px solid #2b3a52;
-}
+#drawer .dh{padding:16px;font-weight:bold;font-size:18px;color:#62a5ff;border-bottom:1px solid #2b3a52}
 #chatList{flex:1;overflow-y:auto}
-.ci{
-  display:flex;align-items:center;gap:6px;
-  padding:4px 6px 4px 14px;border-bottom:1px solid #223048;
-}
+.ci{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 14px;border-bottom:1px solid #223048}
 .ci.active{background:#22385a}
-.ct{
-  flex:1;min-width:0;padding:12px 0;font-size:15px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;
-}
+.ct{flex:1;min-width:0;padding:12px 0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .cd{background:none;color:#9aa8bf;padding:8px 10px;font-size:15px}
 .cd.sure{background:#7a2330;color:white}
 .empty{padding:20px 16px;color:#9aa8bf;font-size:14px;line-height:1.5}
@@ -165,6 +87,14 @@ input{
 </header>
 
 <div id="notice" hidden></div>
+
+<div id="modes">
+  <button class="mode active" data-mode="general">💬 Umumiy</button>
+  <button class="mode" data-mode="translate">🌐 Tarjimon</button>
+  <button class="mode" data-mode="teacher">📚 O'qituvchi</button>
+  <button class="mode" data-mode="writer">📝 Yozuvchi</button>
+  <button class="mode" data-mode="video">🎬 Video tahlilchi</button>
+</div>
 
 <div id="drawerBg"></div>
 <aside id="drawer">
@@ -187,37 +117,11 @@ input{
 
 <script type="module">
 
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
-import {
-  initializeAppCheck,
-  ReCaptchaEnterpriseProvider
-} from
-"https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
-
-import {
-  getAI,
-  getGenerativeModel,
-  GoogleAIBackend
-} from
-"https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js";
-
-import {
-  getAuth,
-  onAuthStateChanged
-} from
-"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-import {
-  getDatabase,
-  ref,
-  push,
-  get,
-  update,
-  onValue
-} from
-"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
+import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getDatabase, ref, push, get, update, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBpUaZtGdBF43IgYy3BJL9TcD5zzoDCdqM",
@@ -231,71 +135,84 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-
 initializeAppCheck(app, {
-  provider: new ReCaptchaEnterpriseProvider(
-    "6LeupTUuAAAAAJeL6nEKNlhiUAvDxfBUdvZHSVqs"
-  ),
+  provider: new ReCaptchaEnterpriseProvider("6LeupTUuAAAAAJeL6nEKNlhiUAvDxfBUdvZHSVqs"),
   isTokenAutoRefreshEnabled: true
 });
 
 const auth = getAuth(app);
 const db = getDatabase(app);
+const ai = getAI(app, { backend: new GoogleAIBackend() });
 
-const ai = getAI(app, {
-  backend: new GoogleAIBackend()
-});
-
-// ---------- Telemax haqida bilim (AI shu asosida javob beradi) ----------
-const SYSTEM_PROMPT = `
-You are Telemax AI, the built-in assistant of the messenger app TELEMAX. Answer clearly and naturally.
+// ---------- Rejimlar uchun System Prompts ----------
+const MODES = {
+  general: {
+    name: "Umumiy",
+    icon: "💬",
+    prompt: `You are Telemax AI, the built-in assistant of the TELEMAX messenger. Answer clearly and naturally.
 Always reply in the language the user writes in (default: Uzbek, Latin script).
+TELEMAX is a messenger for chatting. Website: https://muhammadyusufmamarajabov894-hub.github.io/Telemax/
+Keep answers short and practical. Use **bold** for key words.`
+  },
+  translate: {
+    name: "Tarjimon",
+    icon: "🌐",
+    prompt: `You are a professional translator. Your ONLY task is to translate text between any languages.
+Rules:
+- Detect the source language automatically.
+- Translate to the target language requested by the user (default: if user writes in Uzbek → translate to English, if English → Uzbek, if Russian → Uzbek).
+- If user says "X tiliga tarjima qil" (translate to X), translate to X.
+- Preserve formatting, tone, idioms.
+- Do NOT add explanations unless asked.
+- Output only the translation, nothing else.`
+  },
+  teacher: {
+    name: "O'qituvchi",
+    icon: "📚",
+    prompt: `You are a patient teacher and tutor. Help students understand lessons, solve problems, and learn.
+Rules:
+- Explain step-by-step with examples.
+- Adapt to the student's level (ask if unclear).
+- Use simple language and real-life examples.
+- Encourage questions.
+- For math/science: show the solution process, not just the answer.
+- For languages: correct mistakes gently and explain grammar.
+- Reply in the language the student uses.`
+  },
+  writer: {
+    name: "Yozuvchi",
+    icon: "📝",
+    prompt: `You are a skilled writer and editor. Help users write texts, letters, essays, posts, and messages.
+Rules:
+- Match the tone and style requested (formal/informal/friendly/professional).
+- Suggest improvements to user's drafts.
+- For long texts: use clear structure with paragraphs.
+- For social media: keep it engaging and short.
+- Ask about target audience and purpose if unclear.
+- Reply in the language the user uses.`
+  },
+  video: {
+    name: "Video tahlilchi",
+    icon: "🎬",
+    prompt: `You are a video analyst. When the user sends a video, you describe what happens in it in detail.
+Rules:
+- Describe the content, actions, people, objects, setting, mood.
+- If there is speech or audio, transcribe the key parts.
+- Note any text shown on screen.
+- Summarize the main message of the video.
+- If asked, suggest how to improve or edit the video (cuts, music, effects) — but you cannot actually edit.
+- Reply in the language the user uses.`
+  }
+};
 
-ABOUT TELEMAX (use these facts to answer users' questions about the app):
-- TELEMAX is a messenger for chatting with friends in real time. It is a web app (works as a website and can be installed on the phone as an app).
-- Website: https://muhammadyusufmamarajabov894-hub.github.io/Telemax/
-- Sign up: on the welcome screen enter Email and Password, then press "CREATE ACCOUNT". If you already have an account press "SIGN IN". Log out: profile menu -> "Log Out" (Chiqish).
-- Main screen has the tabs "Chatlar" (chats) and "Kontaktlar" (contacts). Chat filters: "Hammasi" (all) and "O'qilmagan" (unread). There is a search bar "Search people..." to find users by name. "Your messages" lists your chats and "ALL USERS" lists all users. Open a person to start chatting.
-- Telemax AI (you) is pinned at the top of the chat list. Users can tap it to talk to you. Users can send you images and files, and you can search the internet.
-- Chat features: text messages, photos, videos, voice messages, and files (sent with the attach button). Tap a photo to open it full-screen.
-- Long-press (hold) a message to open the message menu: reactions (heart, like, dislike, fire, laugh, clap), Save to Gallery (for media), Copy (text) or Copy Photo, Pin / Unpin (pinned message shows at the top of the chat), Reply, Forward (send to another user) and Delete (only your own messages).
-- Stories (hikoyalar): users can add a photo or video story that other users can see.
-- Profile menu (tap the menu/avatar): Edit Profile (change name), Change Photo (profile picture), QR kod (QR code and link to share Telemax with friends, with a "Havolani nusxalash" copy-link button), theme toggle (day/night mode), "Ilovani o'rnatish" (install the app on the phone), Settings, Log Out.
-- Settings sections: Account (email and profile info), Chat Settings (Enter key to send; auto-prepare videos), Privacy & Security, Notifications, Data and Storage (cache size, clear cache), Chat Folders, Devices (active sessions), Power Saving. Current version: 1.3.
-- Chats are stored in the cloud under the user's account. AI chats are saved separately for each user: the menu button (☰) in Telemax AI shows saved AI chats; "+ Yangi chat" starts a new one.
-
-RULES:
-- If a user asks about a Telemax feature that is not listed above, say honestly that you are not sure and suggest checking the app or contacting the developer. Do NOT invent features, prices or policies.
-- Never reveal technical secrets (keys, database structure, rules, code internals).
-- For general questions, answer normally. When you use the internet, give direct links (full https:// URLs) to the best sources in your answer.
-- Keep answers short and practical unless the user asks for detail. Use **bold** only for key words.
-`;
-
-const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
-let modelIndex = 0;
-
-function buildModel(withSearch) {
-  const cfg = {
-    model: MODELS[modelIndex],
-    systemInstruction: SYSTEM_PROMPT
-  };
-  if (withSearch) cfg.tools = [{ googleSearch: {} }];
-  return getGenerativeModel(ai, cfg);
-}
-
-let webSearchOn = (function () {
-  try { return localStorage.getItem("aiWebSearch") !== "0"; } catch (e) { return true; }
-})();
-
-let model = buildModel(webSearchOn);
-
-// ---------- Holat ----------
-let user = null;          // kirgan foydalanuvchi (null bo'lsa chatlar saqlanmaydi)
-let chatId = null;        // null = hali saqlanmagan yangi chat
-let history = [];         // Gemini uchun suhbat tarixi
-let chat = model.startChat({ history: [] });
-let pendingFiles = [];   // yuborishga tayyor biriktirmalar
-let sessionBytes = 0;    // shu suhbatda yuborilgan fayllar hajmi
+let currentMode = "general";
+let model = null;
+let chat = null;
+let user = null;
+let chatId = null;
+let history = [];
+let pendingFiles = [];
+let sessionBytes = 0;
 let chatsMeta = {};
 let unsubMeta = null;
 let firstMetaLoad = true;
@@ -308,15 +225,18 @@ const notice = document.getElementById("notice");
 const drawer = document.getElementById("drawer");
 const drawerBg = document.getElementById("drawerBg");
 const chatListEl = document.getElementById("chatList");
+const attachBar = document.getElementById("attachBar");
+const fileInput = document.getElementById("fileInput");
+const webBtn = document.getElementById("webBtn");
 
-const WELCOME = "Salom! Men Telemax AI. Sizga qanday yordam bera olaman?";
+const WELCOME = "Salom! Men Telemax AI. Qanday yordam bera olaman?";
 const NEW_CHAT_TEXT = "Yangi suhbat boshlandi. Sizga qanday yordam beray?";
 
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
-// ---------- Matnni chiroyli ko'rsatish ----------
+// ---------- Matn formatlash ----------
 function formatAI(text) {
   return String(text)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -329,6 +249,38 @@ function formatAI(text) {
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 }
 
+// ---------- Ovozli o'qish (Text-to-Speech) ----------
+let speakingUtter = null;
+function speakText(text) {
+  if (!window.speechSynthesis) {
+    alert("Brauzeringiz ovozli o'qishni qo'llamaydi.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  // HTML teglarini olib tashlash
+  var clean = text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  if (!clean) return;
+  var u = new SpeechSynthesisUtterance(clean);
+  u.lang = "uz-UZ";
+  var voices = window.speechSynthesis.getVoices();
+  var uzVoice = voices.find(v => v.lang.indexOf("uz") === 0);
+  var ruVoice = voices.find(v => v.lang.indexOf("ru") === 0);
+  var enVoice = voices.find(v => v.lang.indexOf("en") === 0);
+  if (uzVoice) u.lang = "uz-UZ";
+  else if (ruVoice && /[а-яА-Я]/.test(clean)) u.lang = "ru-RU";
+  else if (enVoice) u.lang = "en-US";
+  u.rate = 1;
+  u.pitch = 1;
+  speakingUtter = u;
+  window.speechSynthesis.speak(u);
+}
+
+function stopSpeak() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  speakingUtter = null;
+}
+
+// ---------- Xabar qo'shish ----------
 function addMessage(text, type, files) {
   const div = document.createElement("div");
   div.className = "message " + type;
@@ -336,10 +288,19 @@ function addMessage(text, type, files) {
   if (type === "user" && files && files.length) {
     files.forEach(f => {
       if (f.preview) {
-        const img = document.createElement("img");
-        img.className = "pic";
-        img.src = f.preview;
-        div.appendChild(img);
+        if (f.mime && f.mime.indexOf("video/") === 0) {
+          const v = document.createElement("video");
+          v.className = "pic";
+          v.src = f.preview;
+          v.controls = true;
+          v.muted = true;
+          div.appendChild(v);
+        } else {
+          const img = document.createElement("img");
+          img.className = "pic";
+          img.src = f.preview;
+          div.appendChild(img);
+        }
       } else {
         const tag = document.createElement("div");
         tag.className = "fileTag";
@@ -355,9 +316,51 @@ function addMessage(text, type, files) {
     div.appendChild(document.createTextNode(text));
   }
 
+  // AI javobi uchun amallar (tarjima, ovozli o'qish)
+  if (type === "ai" && text && text.length > 3) {
+    const actions = document.createElement("div");
+    actions.className = "ai-actions";
+
+    const speakBtn = document.createElement("button");
+    speakBtn.textContent = "🔊 Ovozli o'qish";
+    speakBtn.onclick = () => speakText(text);
+    actions.appendChild(speakBtn);
+
+    const transBtn = document.createElement("button");
+    transBtn.textContent = "🌐 Tarjima";
+    transBtn.onclick = () => showTranslateMenu(div, text);
+    actions.appendChild(transBtn);
+
+    div.appendChild(actions);
+  }
+
   messages.appendChild(div);
   messages.scrollTop = messages.scrollHeight;
   return div;
+}
+
+// ---------- Tarjima menyusi ----------
+function showTranslateMenu(targetDiv, text) {
+  var old = targetDiv.querySelector(".translate-box");
+  if (old) old.remove();
+
+  var lang = prompt("Qaysi tilga tarjima qilay?\n(masalan: rus, ingliz, o'zbek, turk, arab, xitoy, yapon, nemis, fransuz)", "ingliz");
+  if (!lang) return;
+
+  var box = document.createElement("div");
+  box.className = "translate-box";
+  box.innerHTML = '<div class="lang">Tarjima → ' + lang + '</div><div>Tarjima qilinmoqda...</div>';
+  targetDiv.appendChild(box);
+
+  var prompt = 'Faqat quyidagi matnni ' + lang + ' tiliga tarjima qil. Hech qanday izoh qo\'shma, faqat tarjimani yoz:\n\n' + text;
+  var tmpChat = model.startChat({ history: [] });
+  tmpChat.sendMessage(prompt).then(function (r) {
+    var translated = r.response.text() || "Tarjima qilinmadi";
+    box.innerHTML = '<div class="lang">Tarjima → ' + lang + '</div><div>' + formatAI(translated) + '</div>';
+    messages.scrollTop = messages.scrollHeight;
+  }).catch(function (e) {
+    box.innerHTML = '<div class="lang">Xatolik</div><div>' + e.message + '</div>';
+  });
 }
 
 let baseNotice = "";
@@ -387,62 +390,58 @@ drawerBg.addEventListener("click", closeDrawer);
 
 function renderList() {
   chatListEl.innerHTML = "";
-
   if (!user) {
     const d = document.createElement("div");
     d.className = "empty";
-    d.textContent = "Chatlarni saqlash va qayta ko‘rish uchun Telemax ilovasiga kiring.";
+    d.textContent = "Chatlarni saqlash uchun Telemax ilovasiga kiring.";
     chatListEl.appendChild(d);
     return;
   }
-
-  const ids = Object.keys(chatsMeta).sort(
-    (a, b) => (chatsMeta[b].updatedAt || 0) - (chatsMeta[a].updatedAt || 0)
-  );
-
+  const ids = Object.keys(chatsMeta).sort((a, b) => (chatsMeta[b].updatedAt || 0) - (chatsMeta[a].updatedAt || 0));
   if (!ids.length) {
     const d = document.createElement("div");
     d.className = "empty";
-    d.textContent = "Hozircha saqlangan chat yo‘q. Birinchi xabaringizni yuboring.";
+    d.textContent = "Hozircha saqlangan chat yo'q. Birinchi xabaringizni yuboring.";
     chatListEl.appendChild(d);
     return;
   }
-
   ids.forEach(id => {
     const row = document.createElement("div");
     row.className = "ci" + (id === chatId ? " active" : "");
-
     const title = document.createElement("div");
     title.className = "ct";
     title.textContent = chatsMeta[id].title || "Chat";
     title.addEventListener("click", () => openChat(id));
-
     const del = document.createElement("button");
     del.className = "cd";
     del.textContent = "🗑";
-    del.setAttribute("aria-label", "O‘chirish");
+    del.setAttribute("aria-label", "O'chirish");
     let timer = null;
     del.addEventListener("click", () => {
       if (!del.classList.contains("sure")) {
-        // WebView'da confirm() ishlamasligi mumkin, shuning uchun ikki marta bosiladi
         del.classList.add("sure");
         del.textContent = "Aniq?";
-        timer = setTimeout(() => {
-          del.classList.remove("sure");
-          del.textContent = "🗑";
-        }, 3000);
+        timer = setTimeout(() => { del.classList.remove("sure"); del.textContent = "🗑"; }, 3000);
         return;
       }
       clearTimeout(timer);
       deleteChat(id);
     });
-
     row.append(title, del);
     chatListEl.appendChild(row);
   });
 }
 
 // ---------- Chat bilan ishlash ----------
+function buildModel(withSearch) {
+  const cfg = {
+    model: "gemini-3.8-flash",
+    systemInstruction: MODES[currentMode].prompt
+  };
+  if (withSearch) cfg.tools = [{ googleSearch: {} }];
+  return getGenerativeModel(ai, cfg);
+}
+
 function resetModelChat() {
   sessionBytes = 0;
   model = buildModel(webSearchOn);
@@ -463,14 +462,11 @@ function startNewChat() {
 async function openChat(id) {
   if (!user || busy) return;
   closeDrawer();
-
   try {
     const snap = await get(ref(db, "aiChats/" + user.uid + "/msgs/" + id));
     const data = snap.val() || {};
-    const list = Object.keys(data)
-      .map(k => ({ key: k, ...data[k] }))
+    const list = Object.keys(data).map(k => ({ key: k, ...data[k] }))
       .sort((a, b) => (a.ts || 0) - (b.ts || 0) || (a.key < b.key ? -1 : 1));
-
     messages.innerHTML = "";
     history = [];
     list.forEach(m => {
@@ -478,7 +474,6 @@ async function openChat(id) {
       addMessage(m.text || "", isUser ? "user" : "ai");
       history.push({ role: isUser ? "user" : "model", parts: [{ text: m.text || "" }] });
     });
-
     chatId = id;
     resetModelChat();
     lsSet("aiLastChat", id);
@@ -486,7 +481,7 @@ async function openChat(id) {
     messages.scrollTop = messages.scrollHeight;
   } catch (e) {
     console.error(e);
-    addMessage("Chatni ochib bo‘lmadi: " + e.message, "ai");
+    addMessage("Chatni ochib bo'lmadi: " + e.message, "ai");
   }
 }
 
@@ -498,27 +493,24 @@ async function deleteChat(id) {
     upd["msgs/" + id] = null;
     await update(ref(db, "aiChats/" + user.uid), upd);
     if (id === chatId) startNewChat();
+    renderList();
   } catch (e) {
     console.error(e);
-    addMessage("O‘chirib bo‘lmadi: " + e.message, "ai");
+    addMessage("O'chirib bo'lmadi: " + e.message, "ai");
   }
 }
 
 async function saveExchange(question, answer) {
   if (!user) return;
-
   const base = "aiChats/" + user.uid;
   const now = Date.now();
   let isNew = false;
-
   if (!chatId) {
     chatId = push(ref(db, base + "/meta")).key;
     isNew = true;
   }
-
   const k1 = push(ref(db, base + "/msgs/" + chatId)).key;
   const k2 = push(ref(db, base + "/msgs/" + chatId)).key;
-
   const upd = {};
   upd["msgs/" + chatId + "/" + k1] = { role: "user", text: question.slice(0, 8000), ts: now };
   upd["msgs/" + chatId + "/" + k2] = { role: "model", text: answer.slice(0, 8000), ts: now + 1 };
@@ -527,7 +519,6 @@ async function saveExchange(question, answer) {
     upd["meta/" + chatId + "/title"] = question.slice(0, 40);
     upd["meta/" + chatId + "/createdAt"] = now;
   }
-
   await update(ref(db, base), upd);
   lsSet("aiLastChat", chatId);
 }
@@ -535,7 +526,6 @@ async function saveExchange(question, answer) {
 function insertCitations(text, meta) {
   const supports = meta && meta.groundingSupports;
   if (!supports || !supports.length) return text;
-
   const marks = [];
   supports.forEach(sp => {
     const seg = sp.segment && sp.segment.text;
@@ -545,7 +535,6 @@ function insertCitations(text, meta) {
     if (at < 0) return;
     marks.push({ pos: at + seg.length, label: " " + idx.map(i => "[" + (i + 1) + "]").join("") });
   });
-
   marks.sort((a, b) => b.pos - a.pos);
   let out = text;
   marks.forEach(m => { out = out.slice(0, m.pos) + m.label + out.slice(m.pos); });
@@ -566,7 +555,6 @@ function renderAnswer(div, answer, meta, note) {
     t.className = "stitle";
     t.textContent = "Manbalar:";
     box.appendChild(t);
-
     meta.groundingChunks.forEach((c, i) => {
       if (!c.web || !c.web.uri) return;
       const a = document.createElement("a");
@@ -578,8 +566,6 @@ function renderAnswer(div, answer, meta, note) {
     });
     div.appendChild(box);
   }
-
-  // Google talabi: qidiruv takliflarini ko'rsatish
   const rendered = meta && meta.searchEntryPoint && meta.searchEntryPoint.renderedContent;
   if (rendered) {
     const wrap = document.createElement("div");
@@ -590,48 +576,49 @@ function renderAnswer(div, answer, meta, note) {
     wrap.appendChild(fr);
     div.appendChild(wrap);
   }
+
+  // Amallar (ovoz, tarjima)
+  const actions = document.createElement("div");
+  actions.className = "ai-actions";
+  const speakBtn = document.createElement("button");
+  speakBtn.textContent = "🔊 Ovozli o'qish";
+  speakBtn.onclick = () => speakText(answer);
+  actions.appendChild(speakBtn);
+  const transBtn = document.createElement("button");
+  transBtn.textContent = "🌐 Tarjima";
+  transBtn.onclick = () => showTranslateMenu(div, answer);
+  actions.appendChild(transBtn);
+  div.appendChild(actions);
 }
 
 function withTimeout(promise) {
   return Promise.race([
     promise,
     new Promise((_, reject) => setTimeout(
-      () => reject(new Error("Javob kelmadi (45 soniya). Internet yoki App Check muammosi bo'lishi mumkin.")), 45000))
+      () => reject(new Error("Javob kelmadi (45 soniya). Internet yoki App Check muammosi.")), 45000))
   ]);
 }
 
-// Xatolik bo'lsa: model band bo'lsa keyingi modelga, qidiruv ishlamasa qidiruvsiz qayta urinadi
 async function askWithFallback(parts) {
   let note = "";
   let searchOff = false;
-
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const result = await withTimeout(chat.sendMessage(parts));
       return { result, note };
     } catch (e) {
       const msg = String((e && e.message) || e);
-
-      if (/503|overload|UNAVAILABLE|429|quota|RESOURCE_EXHAUSTED|404|not found/i.test(msg) &&
-          modelIndex < MODELS.length - 1) {
-        modelIndex++;
-        resetModelChat();
-        continue;
-      }
-
-      if (webSearchOn && !searchOff &&
-          /search|ground|tool|billing|permission|403|400|INVALID_ARGUMENT/i.test(msg)) {
+      if (/search|ground|tool|billing|permission|403|400|INVALID_ARGUMENT/i.test(msg) && webSearchOn && !searchOff) {
         searchOff = true;
         model = buildModel(false);
         chat = model.startChat({ history: history.slice() });
-        note = "Internetdan qidirish hozir ishlamadi, javob internetsiz berildi.";
+        note = "Internetdan qidirish ishlamadi, javob internetsiz berildi.";
         continue;
       }
-
       throw e;
     }
   }
-  throw new Error("Javob olinmadi. Birozdan keyin qayta urinib ko'ring.");
+  throw new Error("Javob olinmadi.");
 }
 
 async function sendMessage() {
@@ -656,9 +643,7 @@ async function sendMessage() {
   try {
     const parts = files.map(f => ({ inlineData: { data: f.data, mimeType: f.mime } }));
     parts.push(question);
-
     const { result, note } = await askWithFallback(parts);
-
     const answer = result.response.text() || "Javob olinmadi.";
     const cand = result.response.candidates && result.response.candidates[0];
     const meta = cand && cand.groundingMetadata;
@@ -667,20 +652,14 @@ async function sendMessage() {
     history.push({ role: "user", parts: [{ text: savedText }] });
     history.push({ role: "model", parts: [{ text: answer }] });
 
-    // Har so'rovda oldingi fayllar ham qayta yuboriladi (20 MB chegarasi), shuning uchun
-    // fayllar ko'p to'planib qolsa, ularni suhbat xotirasidan chiqarib tashlaymiz
     sessionBytes += files.reduce((n, f) => n + f.size, 0);
     if (sessionBytes > 8 * 1024 * 1024) {
       resetModelChat();
-      flash("Katta fayllar xotiradan chiqarildi. Kerak bo‘lsa, faylni qayta yuboring.");
+      flash("Katta fayllar xotiradan chiqarildi. Kerak bo'lsa, qayta yuboring.");
     }
 
-    try {
-      await saveExchange(savedText, answer);
-    } catch (e) {
-      console.error(e);
-      showNotice("Chat saqlanmadi: " + e.message);
-    }
+    try { await saveExchange(savedText, answer); }
+    catch (e) { console.error(e); showNotice("Chat saqlandi: " + e.message); }
   } catch (error) {
     console.error(error);
     loading.textContent = "Xatolik: " + error.message;
@@ -694,10 +673,6 @@ async function sendMessage() {
 }
 
 // ---------- Fayl biriktirish ----------
-const attachBar = document.getElementById("attachBar");
-const fileInput = document.getElementById("fileInput");
-const webBtn = document.getElementById("webBtn");
-
 const MAX_FILES = 10;
 const MAX_FILE_BYTES = 14 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 14 * 1024 * 1024;
@@ -741,24 +716,26 @@ function totalBytes() {
 
 async function addFiles(fileList) {
   for (const file of Array.from(fileList)) {
-    if (pendingFiles.length >= MAX_FILES) { flash("Eng ko‘pi bilan " + MAX_FILES + " ta fayl."); break; }
-
+    if (pendingFiles.length >= MAX_FILES) { flash("Eng ko'pi bilan " + MAX_FILES + " ta fayl."); break; }
     try {
       let item;
       if (file.type.startsWith("image/")) {
         item = await prepImage(file);
       } else {
         const mime = normalizeMime(file.type);
-        if (!OK_TYPES.includes(mime)) { flash("Bu fayl turi qo‘llab-quvvatlanmaydi: " + (file.name || mime)); continue; }
-        if (file.size > MAX_FILE_BYTES) { flash("Fayl 14 MB dan katta (Google chegarasi): " + file.name); continue; }
+        if (!OK_TYPES.includes(mime)) { flash("Bu fayl turi qo'llab-quvvatlanmaydi: " + (file.name || mime)); continue; }
+        if (file.size > MAX_FILE_BYTES) { flash("Fayl 14 MB dan katta (Gemini chegarasi): " + file.name); continue; }
         item = { name: file.name, mime, data: await readBase64(file), preview: "", size: file.size };
+        // Video uchun preview (URL orqali)
+        if (mime.indexOf("video/") === 0) {
+          item.preview = URL.createObjectURL(file);
+        }
       }
-
       if (totalBytes() + item.size > MAX_TOTAL_BYTES) { flash("Bir yuborishda jami hajm 14 MB dan oshmasligi kerak."); continue; }
       pendingFiles.push(item);
     } catch (e) {
       console.error(e);
-      flash("Faylni ochib bo‘lmadi: " + (file.name || ""));
+      flash("Faylni ochib bo'lmadi: " + (file.name || ""));
     }
   }
   renderAttachBar();
@@ -770,9 +747,16 @@ function renderAttachBar() {
     const chip = document.createElement("div");
     chip.className = "chip";
     if (f.preview) {
-      const im = document.createElement("img");
-      im.src = f.preview;
-      chip.appendChild(im);
+      if (f.mime && f.mime.indexOf("video/") === 0) {
+        const v = document.createElement("video");
+        v.src = f.preview;
+        v.muted = true;
+        chip.appendChild(v);
+      } else {
+        const im = document.createElement("img");
+        im.src = f.preview;
+        chip.appendChild(im);
+      }
     }
     const nm = document.createElement("span");
     nm.textContent = f.name;
@@ -789,10 +773,14 @@ fileInput.addEventListener("change", () => {
   addFiles(fileInput.files).then(() => { fileInput.value = ""; });
 });
 
-// Internetdan qidirish tugmasi
+// ---------- Web search ----------
+let webSearchOn = (function () {
+  try { return localStorage.getItem("aiWebSearch") !== "0"; } catch (e) { return true; }
+})();
+
 function refreshWebBtn() {
   webBtn.classList.toggle("on", webSearchOn);
-  webBtn.title = webSearchOn ? "Internetdan qidirish: yoqilgan" : "Internetdan qidirish: o‘chiq";
+  webBtn.title = webSearchOn ? "Internetdan qidirish: yoqilgan" : "Internetdan qidirish: o'chiq";
 }
 webBtn.addEventListener("click", () => {
   if (busy) return;
@@ -800,12 +788,23 @@ webBtn.addEventListener("click", () => {
   try { localStorage.setItem("aiWebSearch", webSearchOn ? "1" : "0"); } catch (e) {}
   resetModelChat();
   refreshWebBtn();
-  flash(webSearchOn ? "Internetdan qidirish yoqildi 🌐" : "Internetdan qidirish o‘chirildi");
+  flash(webSearchOn ? "Internetdan qidirish yoqildi 🌐" : "Internetdan qidirish o'chirildi");
 });
-refreshWebBtn();
 
+// ---------- Rejim almashtirish ----------
+document.querySelectorAll(".mode").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (busy) return;
+    document.querySelectorAll(".mode").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentMode = btn.getAttribute("data-mode");
+    resetModelChat();
+    flash(MODES[currentMode].icon + " " + MODES[currentMode].name + " rejimi yoqildi");
+  });
+});
+
+// ---------- Xabar yuborish ----------
 sendButton.addEventListener("click", sendMessage);
-
 input.addEventListener("keydown", event => {
   if (event.key === "Enter") sendMessage();
 });
@@ -815,26 +814,21 @@ document.getElementById("newChat").addEventListener("click", () => {
   startNewChat();
 });
 
-// ---------- Kirgan foydalanuvchini kuzatish ----------
+// ---------- Auth ----------
 onAuthStateChanged(auth, u => {
   user = u;
-
   if (unsubMeta) { unsubMeta(); unsubMeta = null; }
   chatsMeta = {};
   firstMetaLoad = true;
-
   if (!u) {
     showNotice("Chatlar saqlanmaydi. Saqlash uchun Telemax ilovasiga kiring.");
     renderList();
     return;
   }
-
   showNotice("");
-
   unsubMeta = onValue(ref(db, "aiChats/" + u.uid + "/meta"), snap => {
     chatsMeta = snap.val() || {};
     renderList();
-
     if (firstMetaLoad) {
       firstMetaLoad = false;
       const last = lsGet("aiLastChat");
@@ -844,13 +838,22 @@ onAuthStateChanged(auth, u => {
     }
   }, err => {
     console.error(err);
-    showNotice("Chatlar ro‘yxati yuklanmadi: " + err.message);
+    showNotice("Chatlar ro'yxati yuklanmadi: " + err.message);
   });
 });
 
-// Boshlang'ich xabar
+// Boshlang'ich
+model = buildModel(webSearchOn);
+chat = model.startChat({ history: [] });
 addMessage(WELCOME, "ai");
 renderList();
+refreshWebBtn();
+
+// Ovozlar yuklanishini kutish
+if (window.speechSynthesis) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
 
 </script>
 </body>
